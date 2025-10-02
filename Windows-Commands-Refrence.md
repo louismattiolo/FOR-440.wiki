@@ -38,12 +38,24 @@ RecordName: _msdcs
 Type: NS
 
 ```
-4. ``ldifde``
-```
+### **4. ``ldifde``**
+Import/export Active Directory data in LDIF format. Commonly used to export user objects or attributes. Requires AD permissions. <br>
+(example of exporting users)
+```powershell
+C:\> ldifde -f export.ldf -s DC01 -d "DC=example,DC=com" -p subtree
+Exporting the directory to export.ldf
+Total entries processed: 124
 
 ```
-1. makecab
-```
+### **1. ``makecab``** <br>
+Creates a .cab file (compression). Useful for packaging logs. No admin required for basic use. <br>
+(Example of creating a cab)
+```powershell
+C:\> makecab system.log system.cab
+Microsoft (R) Cabinet Maker
+Copyright (C) Microsoft Corp.
+Compressing: system.log -> system.cab
+1 file(s) processed.
 
 ```
 1. net user
