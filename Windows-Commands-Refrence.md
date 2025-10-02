@@ -47,7 +47,7 @@ Exporting the directory to export.ldf
 Total entries processed: 124
 
 ```
-### **1. ``makecab``** <br>
+### **5. ``makecab``** <br>
 Creates a .cab file (compression). Useful for packaging logs. No admin required for basic use. <br>
 (Example of creating a cab)
 ```powershell
@@ -58,24 +58,71 @@ Compressing: system.log -> system.cab
 1 file(s) processed.
 
 ```
-1. net user
+
+### **6. ``net user``** <br>
+Query or manage local or domain user accounts. Running without args lists local users. Admin required for user creation/deletion.
+Example output (list local users):
+```sql
+C:\>net user
+User accounts for \\HOSTNAME
+
+-------------------------------------------------------------------------------
+Administrator            Guest                  alice
+bob                     svc_backup
+The command completed successfully.
 ```
+### **7. ``net group``** <br>
+(On domain controllers) view/manage domain groups. net localgroup for local groups. Requires appropriate privileges.
+Example output (domain groups):
+``` pgsql 
+C:\>net group /domain
+Global Group accounts for \\EXAMPLE
+
+-------------------------------------------------------------------------------
+Domain Admins
+Domain Users
+HelpDesk
+The command completed successfully.
 
 ```
-1. net group
-```
+
+### **8. ``net use``** <br>
+Shows/creates network share connections (mapped drives). Useful to validate user share mappings and session status.
+example output of listing mappings:
+``` pgsql
+C:\>net use
+New connections will be remembered.
+
+Status       Local     Remote                    Network
+-------------------------------------------------------------------------------
+OK           Z:        \\fileserver\share       Microsoft Windows Network
+The command completed successfully.
 
 ```
-1. net use
+
+### **9. ``netsh``** <br>
+Network shell — query/configure many network settings (firewall, interfaces, routing). Admin for most actions.|
+example showing IP config for interfaces:
+```vbnet
+C:\>netsh interface ipv4 show addresses "Ethernet"
+Config for interface "Ethernet"
+    DHCP enabled:                         Yes
+    IP Address:                           10.0.0.34
+    Subnet Prefix:                        10.0.0.0/24 (mask 255.255.255.0)
+    Default Gateway:                      10.0.0.1
 ```
 
-```
-1. netsh
-```
-
-```
-1. nltest
-```
+### **1. ``nltest``** <br>
+Netlogon testing tool — test DC discovery, trust relationships, and secure channel status. Requires network connectivity to DC.
+example output of query DC for domain:
+```powershell
+C:\>nltest /dsgetdc:EXAMPLE
+DSGetDCName returned:
+   Domain: EXAMPLE
+   Domain Guid: {....}
+   DC: DC01.EXAMPLE.LOCAL
+   DnsForestName: example.local
+   Flags: 0x00000001
 
 ```
 1. netstat
