@@ -1,5 +1,8 @@
 ## Command List
 
+This reference is designed to help threat hunters and analysts quickly identify and interpret common Windows command outputs. Each command includes a short description of its purpose and a sample of expected output. Since you may not always have direct access to the endpoint, administrators may need to run these commands and provide you with results. By knowing what the correct output should look like, you can verify that the data returned is accurately
+
+
 
 ### **1. ``cmd``** <br>
 Opens the Windows command
@@ -112,7 +115,7 @@ Config for interface "Ethernet"
     Default Gateway:                      10.0.0.1
 ```
 
-### **1. ``nltest``** <br>
+### **10. ``nltest``** <br>
 Netlogon testing tool — test DC discovery, trust relationships, and secure channel status. Requires network connectivity to DC.
 example output of query DC for domain:
 ```powershell
@@ -125,52 +128,155 @@ DSGetDCName returned:
    Flags: 0x00000001
 
 ```
-1. netstat
-```
+### **11. ``netstat``** <br>
+ Network statistics - displays active network connections, listening ports, and routing tables. Essential for detecting malicious network activity and C2 communications.
+```powershell
+C:\Users\Administrator>netstat -ano
+
+ Active Connections
+   Proto  Local Address          Foreign Address        State           PID
+   TCP    0.0.0.0:135            0.0.0.0:0              LISTENING       1084
+   TCP    127.0.0.1:5354         0.0.0.0:0              LISTENING       3216
 
 ```
-1. ntdsutil
+### **12. ``ntdsutil``** <br>
+ Active Directory Database Utility - manages AD DS database, performs metadata cleanup, seizes FSMO roles, and creates snapshots. Powerful tool requiring elevated privileges.
+examp starting ntdsutil and listing commands:
+ ```makefile
+ C:\>ntdsutil
+ntdsutil: activate instance ntds
+ntdsutil: files
+File maintenance: Type "help" for a list of commands.
+Metadata cleanup: list sites
+
+ ```
+### **13. ``ping``** <br>
+Tests network connectivity
+```HTML
+C:\Users\Administrator>ping 8.8.8.8
+
+Pinging 8.8.8.8 with 32 bytes of data:
+Reply from 8.8.8.8: bytes=32 time=14ms TTL=117
+
+Ping statistics for 8.8.8.8:
+     Packets: Sent = 4, Received = 4, Lost = 0 (0% loss),
+ Approximate round trip times in milli-seconds:
+     Minimum = 13ms, Maximum = 15ms, Average = 14ms
 ```
+### **14. ``powerShell``** <br>
+Scripting shell. Use -Command or run scripts; can run many administrative queries.
+example Get-Process
+```powershell
+PS C:\> Get-Process | Select-Object -First 3 | Format-Table -AutoSize
+
+Handles  NPM(K)    PM(K)      WS(K) VM(M)  CPU(s) ProcessName
+-------  ------    -----      ----- -----  ------ -----------
+    123      10    20348      32560   120    12.34  explorer
+    200      12   120000     150400   300     5.12  chrome
+     45       3     5120       9200    20     0.05  notepad
 
 ```
-1. ping
-```
+### **15. ``quser``** <br>
+Lists interactive sessions on a machine (who is logged on / RDP sessions). No admin for local; remote may require rights.
+```powershell
+C:\Users\Administrator>quser
+  USERNAME              SESSIONNAME        ID  STATE   IDLE TIME  LOGON TIME
+ >administrator         rdp-tcp#2           1  Active          .  10/2/2024 8:00 AM
+  jsmith                rdp-tcp#5           3  Active       1:23  10/2/2024 7:15 AM
+  bdavis                                    4  Disc         2+05  9/30/2024 3:42 PM
+ ```
+
+### **16. ``reg query``** <br>
+Queries registry keys and values - reads Windows registry for configuration and persistence mechanisms. Critical for detecting malware persistence and configuration changes.
+```powershell
+C:\>reg query "HKLM\Software\Microsoft\Windows\CurrentVersion\Run"
+HKEY_LOCAL_MACHINE\Software\Microsoft\Windows\CurrentVersion\Run
+"OneDrive"    REG_SZ    "C:\Program Files\OneDrive\OneDrive.exe /background"
+"mypersist"   REG_SZ    "C:\Windows\system32\bad.exe"
 
 ```
-1. powerShell
-```
+### **17. ``reg save`` ** <br>
+```pgsql
+C:\>reg save HKLM\SYSTEM C:\temp\SYSTEM.hiv
+The operation completed successfully.
 
 ```
-1. quser
-```
+### **18. ``systeminfo``** <br>
+Shows OS/patch/hostname/BIOS and boot info. Good for asset details. No admin required for basic output
+```pgsql
+C:\>systeminfo
+Host Name:                 HOSTNAME
+OS Name:                   Microsoft Windows 10 Pro
+OS Version:                10.0.19045 N/A Build 19045
+System Manufacturer:       Dell Inc.
+System Boot Time:          9/30/2025, 8:07:12 AM
+Hotfix(s):                 12 Hotfix(s) Installed.
 
 ```
-1. reg query
-```
+### **19. ``tasklist``** <br>
+Lists running processes (like ps). Useful to identify suspicious processes; tasklist /svc shows services; /v for verbose.
+```mathematica
+C:\>tasklist
+Image Name                     PID Session Name   Session# Mem Usage
+========================= ======== ============ ======= ==========
+explorer.exe                  4676 Console           1   98,432 K
+svchost.exe                   1204 Services          0    9,012 K
+malware.exe                   9220 Console           1  150,320 K
 
 ```
-1. reg save
+### **20. ``wevtutil``** <br>
+Query/manage Windows Event Logs (export logs//clear logs//query events). Admin required to read some logs remotely.
+example showing grabbing enum-logs
+```vbnet
+C:\>wevtutil enum-logs
+Application
+Security
+System
+Microsoft-Windows-TerminalServices-LocalSessionManager/Operational
+```
+**Saved to export log:**
+```yaml
+C:\>wevtutil qe System /f:text /c:5
+Event[0]:
+  Log Name: System
+  Source: Microsoft-Windows-Eventlog
+  Date: 2025-09-30T12:34:56.000
+  Event ID: 6005
+  Message: The Event log service was started.
 ```
 
+### **21. ``whoami``** <br>
+Shows current user and group membership info; whoami /groups shows SIDs and privileges. No admin required.
 ```
-1. systeminfo
-```
+C:\>whoami
+domain\alice
+
+C:\>whoami /groups
+GROUP INFORMATION
+-----------------
+Group Name: BUILTIN\Administrators
+    Attributes: Enabled
+Group Name: Everyone
+    Attributes: Enabled
 
 ```
-1. tasklist
-```
+### **22. ``wmic``** <br>
+WMI command-line tool — query hardware, services, processes. Deprecated in newer Windows but still present on many systems. Admin often required for some classes.
+showing listing of running processes:
+```powershell
+C:\>wmic process get Caption,Processid,Commandline
+Caption              CommandLine                         ProcessId
+explorer.exe         C:\Windows\explorer.exe             4676
+cmd.exe              C:\Windows\System32\cmd.exe /c ...  8232
 
 ```
-1. wevtutil
+### **23. ``xcopy`` <br>
+File copy utility (supports copy directories and attributes). Use robocopy for more advanced copy/forensic collection. No admin for reading files unless permissions restrict.
+showing copying of folder
+```mathematica
+C:\>xcopy C:\logs \\collector\share\logs /E /I
+C:\logs\file1.log
+C:\logs\subdir\file2.log
+2 File(s) copied
 ```
 
-```
-1. whoami
-```
-
-```
-1. wmic
-```
-
-```
-1. xcopy
